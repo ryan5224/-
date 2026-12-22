@@ -1,218 +1,836 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>國二訂餐明細查詢</title>
-  <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: #f0f4f8; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; padding: 24px 16px; }
-    .card { background: #ffffff; width: 100%; max-width: 480px; padding: 28px 22px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,5,5,0.08); }
-    h2 { text-align: center; margin-top: 0; color: #1a365d; font-size: 22px; }
-    .subtitle { text-align: center; color: #718096; font-size: 14px; margin-bottom: 18px; }
-    
-    /* 階段切換按鈕列樣式 */
-    .phase-switch { display: flex; background: #e2e8f0; border-radius: 8px; padding: 4px; margin-bottom: 20px; }
-    .phase-btn { flex: 1; background: transparent; border: none; padding: 10px; font-size: 14px; font-weight: 600; color: #4a5568; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
-    .phase-btn.active { background: #ffffff; color: #2b6cb0; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
 
-    .input-group { margin-bottom: 18px; }
-    label { display: block; margin-bottom: 8px; font-weight: 600; color: #2d3748; font-size: 14px; }
-    input[type="text"] { width: 100%; padding: 12px; border: 1.5px solid #cbd5e0; border-radius: 8px; font-size: 18px; text-align: center; letter-spacing: 2px; }
-    input[type="text"]:focus { outline: none; border-color: #3182ce; box-shadow: 0 0 0 3px rgba(49,130,206,0.15); }
-    
-    .search-btn { width: 100%; background: #2b6cb0; color: white; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-    .search-btn:hover { background: #2c5282; }
-    
-    /* 查詢結果區塊（支援多筆資料卡片） */
-    #resultsContainer { margin-top: 20px; display: none; }
-    .student-card { background: #ebf8ff; border-radius: 10px; border: 1px solid #bee3f8; padding: 18px 16px; margin-bottom: 16px; }
-    .card-header-badge { display: inline-block; background: #2b6cb0; color: white; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 4px; margin-bottom: 10px; }
-    .result-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px; color: #2d3748; }
-    .result-item:last-child { margin-bottom: 0; }
-    .result-item .label { color: #4a5568; }
-    .result-item .val { font-weight: bold; }
-    
-    .money-paid { color: #2b6cb0; }
-    .money-refund { color: #dd6b20; font-size: 16px; }
-    .diet-val { color: #e53e3e; font-weight: 600; }
-    
-    .divider { border: 0; border-top: 1px dashed #bee3f8; margin: 12px 0; }
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      padding: 28px 22px;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0,5,5,0.08);
+    }
+
+    h2 {
+      text-align: center;
+      margin-top: 0;
+      color: #1a365d;
+      font-size: 22px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #718096;
+      font-size: 14px;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    /* 三階段切換按鈕 */
+    .phase-switch {
+      display: flex;
+      background: #e2e8f0;
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 20px;
+      gap: 3px;
+    }
+
+    .phase-btn {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      padding: 10px 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      font-weight: 600;
+      color: #4a5568;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .phase-btn.active {
+      background: #ffffff;
+      color: #2b6cb0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+    .phase-btn:hover {
+      color: #2b6cb0;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #2d3748;
+      font-size: 14px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #3182ce;
+      box-shadow: 0 0 0 3px rgba(49,130,206,0.15);
+    }
+
+    .search-btn {
+      width: 100%;
+      background: #2b6cb0;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .search-btn:hover {
+      background: #2c5282;
+    }
+
+    /* 查詢結果區塊 */
+    #resultsContainer {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .student-card {
+      background: #ebf8ff;
+      border-radius: 10px;
+      border: 1px solid #bee3f8;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+
+    .student-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-header-badge {
+      display: inline-block;
+      background: #2b6cb0;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 15px;
+      color: #2d3748;
+      line-height: 1.6;
+    }
+
+    .result-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .result-item .label {
+      color: #4a5568;
+      flex-shrink: 0;
+    }
+
+    .result-item .val {
+      font-weight: bold;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .money-paid {
+      color: #2b6cb0;
+    }
+
+    .money-refund {
+      color: #dd6b20;
+      font-size: 16px;
+    }
+
+    .diet-val {
+      color: #e53e3e;
+      font-weight: 600;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px dashed #bee3f8;
+      margin: 12px 0;
+    }
 
     /* 日期清單標籤區 */
-    .dates-container { margin-top: 10px; }
-    .dates-title { font-size: 14px; font-weight: 600; color: #2b6cb0; margin-bottom: 10px; }
-    .date-badge-wrap { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow-y: auto; padding-right: 2px; }
-    .date-badge { background: #ffffff; border: 1px solid #90cdf4; color: #2c5282; padding: 4px 8px; border-radius: 6px; font-size: 13px; font-weight: 500; }
-    .date-badge.exam { background: #fffaf0; border-color: #fbd38d; color: #c05621; }
-    .no-dates { color: #a0aec0; font-size: 13px; font-style: italic; }
+    .dates-container {
+      margin-top: 10px;
+    }
 
-    .error-msg { margin-top: 16px; color: #e53e3e; text-align: center; font-size: 14px; display: none; }
+    .dates-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2b6cb0;
+      margin-bottom: 10px;
+    }
+
+    .date-badge-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .date-badge {
+      background: #ffffff;
+      border: 1px solid #90cdf4;
+      color: #2c5282;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .date-badge.exam {
+      background: #fffaf0;
+      border-color: #fbd38d;
+      color: #c05621;
+    }
+
+    .no-dates {
+      color: #718096;
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    .error-msg {
+      margin-top: 16px;
+      color: #e53e3e;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    /* 手機版排版 */
+    @media (max-width: 380px) {
+      .card {
+        padding: 24px 16px;
+      }
+
+      .phase-btn {
+        font-size: 12px;
+        padding: 10px 2px;
+      }
+
+      .result-item {
+        font-size: 14px;
+      }
+    }
   </style>
 </head>
+
 <body>
 
 <div class="card">
+
   <h2>國二訂餐明細查詢</h2>
-  <div class="subtitle">請選擇查詢項目並輸入「匯款帳號末五碼」</div>
 
-  <!-- 階段切換按鈕 -->
+  <div class="subtitle">
+    請選擇查詢項目並輸入「匯款帳號末五碼」
+  </div>
+
+  <!-- 三階段切換按鈕 -->
   <div class="phase-switch">
-    <button type="button" class="phase-btn active" id="btnPhase2" onclick="switchPhase('phase2')">第二次段考費用查詢</button>
-    <button type="button" class="phase-btn" id="btnPhase1" onclick="switchPhase('phase1')">第一次段考費用查詢</button>
+
+    <button
+      type="button"
+      class="phase-btn active"
+      id="btnPhase3"
+      aria-pressed="true"
+      onclick="switchPhase('phase3')">
+      第三次段考<br>費用查詢
+    </button>
+
+    <button
+      type="button"
+      class="phase-btn"
+      id="btnPhase2"
+      aria-pressed="false"
+      onclick="switchPhase('phase2')">
+      第二次段考<br>費用查詢
+    </button>
+
+    <button
+      type="button"
+      class="phase-btn"
+      id="btnPhase1"
+      aria-pressed="false"
+      onclick="switchPhase('phase1')">
+      第一次段考<br>費用查詢
+    </button>
+
   </div>
 
+  <!-- 匯款末五碼輸入區 -->
   <div class="input-group">
+
     <label for="bankCode">匯款末五碼</label>
-    <input type="text" id="bankCode" placeholder="例如：01412" autocomplete="off">
+
+    <input
+      type="text"
+      id="bankCode"
+      placeholder="例如：01412"
+      autocomplete="off"
+      inputmode="numeric"
+      maxlength="5">
+
   </div>
 
-  <button class="search-btn" onclick="handleSearch()">查 詢</button>
+  <!-- 查詢按鈕 -->
+  <button
+    type="button"
+    class="search-btn"
+    onclick="handleSearch()">
+    查 詢
+  </button>
 
-  <div id="errorMsg" class="error-msg">查無此帳號紀錄，請確認末五碼是否正確</div>
+  <!-- 錯誤訊息 -->
+  <div id="errorMsg" class="error-msg" role="status">
+    查無此帳號紀錄，請確認末五碼是否正確
+  </div>
 
   <!-- 查詢結果掛載容器 -->
-  <div id="resultsContainer"></div>
+  <div id="resultsContainer" aria-live="polite"></div>
+
 </div>
 
 <script>
-  let currentPhase = 'phase2'; // 預設為第二段
-  let dataPhase2 = [];
-  let dataPhase1 = [];
 
-  // 頁面載入時同時讀取兩份資料檔（防止快取加入時間戳記）
-  window.onload = function() {
-    const timestamp = new Date().getTime();
-    
-    // 讀取第二段資料
-    fetch('data.json?t=' + timestamp)
-      .then(res => res.json())
-      .then(data => { dataPhase2 = data; })
-      .catch(err => console.error("第二段資料載入失敗", err));
+  // 預設為第三次段考
+  let currentPhase = 'phase3';
 
-    // 讀取第一段資料
-    fetch('data_phase1.json?t=' + timestamp)
-      .then(res => res.json())
-      .then(data => { dataPhase1 = data; })
-      .catch(err => console.error("第一段資料載入失敗（若尚無檔案可忽略）", err));
+  // 三階段資料儲存區
+  const datasets = {
+    phase3: [],
+    phase2: [],
+    phase1: []
   };
+
+  // 各階段 JSON 檔案名稱
+  const dataFiles = {
+    phase3: 'data_phase3.json',
+    phase2: 'data.json',
+    phase1: 'data_phase1.json'
+  };
+
+  // 各階段資料載入狀態
+  const loadStatus = {
+    phase3: 'loading',
+    phase2: 'loading',
+    phase1: 'loading'
+  };
+
+  // 各階段顯示名稱
+  const phaseNames = {
+    phase3: '第三次段考',
+    phase2: '第二次段考',
+    phase1: '第一次段考'
+  };
+
+  // 頁面載入時，同時讀取三份 JSON 資料
+  // 加入時間戳記，避免讀取到舊的快取資料
+  window.onload = function() {
+
+    const timestamp = new Date().getTime();
+
+    Object.keys(dataFiles).forEach(phase => {
+
+      fetch(dataFiles[phase] + '?t=' + timestamp, {
+        cache: 'no-store'
+      })
+
+        .then(res => {
+
+          if (!res.ok) {
+            throw new Error('資料讀取失敗');
+          }
+
+          return res.json();
+
+        })
+
+        .then(data => {
+
+          if (!Array.isArray(data)) {
+            throw new Error('JSON 資料格式錯誤');
+          }
+
+          datasets[phase] = data;
+          loadStatus[phase] = 'ready';
+
+          console.log(phaseNames[phase] + '資料載入完成');
+
+        })
+
+        .catch(err => {
+
+          loadStatus[phase] = 'error';
+
+          console.error(
+            phaseNames[phase] + '資料載入失敗',
+            err
+          );
+
+        });
+
+    });
+
+  };
+
 
   // 切換查詢階段
   function switchPhase(phase) {
-    currentPhase = phase;
-    const btnPhase2 = document.getElementById('btnPhase2');
-    const btnPhase1 = document.getElementById('btnPhase1');
-    
-    if (phase === 'phase2') {
-      btnPhase2.classList.add('active');
-      btnPhase1.classList.remove('active');
-    } else {
-      btnPhase1.classList.add('active');
-      btnPhase2.classList.remove('active');
-    }
-    
-    document.getElementById('resultsContainer').style.display = 'none';
-    document.getElementById('errorMsg').style.display = 'none';
-  }
 
-  function handleSearch() {
-    const inputVal = document.getElementById('bankCode').value.trim();
-    const container = document.getElementById('resultsContainer');
-    const errorMsg = document.getElementById('errorMsg');
-
-    if (!inputVal) {
-      alert('請輸入匯款末五碼');
+    if (!Object.prototype.hasOwnProperty.call(dataFiles, phase)) {
       return;
     }
 
-    const activeDataset = (currentPhase === 'phase2') ? dataPhase2 : dataPhase1;
-    const matches = activeDataset.filter(item => String(item.bank_last5).trim() === inputVal);
+    currentPhase = phase;
 
-    if (matches && matches.length > 0) {
+    const buttons = {
+      phase3: 'btnPhase3',
+      phase2: 'btnPhase2',
+      phase1: 'btnPhase1'
+    };
+
+    Object.keys(buttons).forEach(key => {
+
+      const btn = document.getElementById(buttons[key]);
+
+      btn.classList.toggle('active', key === phase);
+
+      btn.setAttribute(
+        'aria-pressed',
+        String(key === phase)
+      );
+
+    });
+
+    // 清除上一次查詢結果
+    const container = document.getElementById('resultsContainer');
+
+    container.style.display = 'none';
+    container.innerHTML = '';
+
+    // 隱藏錯誤訊息
+    document.getElementById('errorMsg').style.display = 'none';
+
+    // 保留已輸入的匯款末五碼
+  }
+
+
+  // 避免資料中的特殊符號破壞 HTML 格式
+  function escapeHtml(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, char => {
+
+      const chars = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      };
+
+      return chars[char];
+
+    });
+
+  }
+
+
+  // 金額格式化
+  function formatMoney(value) {
+
+    const number = Number(
+      String(value ?? 0).replace(/,/g, '')
+    );
+
+    return (
+      Number.isFinite(number) ? number : 0
+    ).toLocaleString('zh-TW') + ' 元';
+
+  }
+
+
+  // 顯示錯誤訊息
+  function showError(message) {
+
+    const container = document.getElementById('resultsContainer');
+    const errorMsg = document.getElementById('errorMsg');
+
+    container.style.display = 'none';
+    container.innerHTML = '';
+
+    errorMsg.textContent = message;
+    errorMsg.style.display = 'block';
+
+  }
+
+
+  // 執行查詢
+  function handleSearch() {
+
+    const inputVal = document
+      .getElementById('bankCode')
+      .value
+      .trim();
+
+    const container = document.getElementById('resultsContainer');
+    const errorMsg = document.getElementById('errorMsg');
+
+
+    // 確認是否輸入末五碼
+    if (!inputVal) {
+
+      showError('請輸入匯款帳號末五碼');
+
+      return;
+
+    }
+
+
+    // 確認是否為五位數字
+    if (!/^\d{5}$/.test(inputVal)) {
+
+      showError('請輸入正確的五位數字');
+
+      return;
+
+    }
+
+
+    // 確認資料是否載入完成
+    if (loadStatus[currentPhase] === 'loading') {
+
+      showError('資料載入中，請稍後再查詢');
+
+      return;
+
+    }
+
+
+    // 資料尚未開放或讀取失敗
+    if (loadStatus[currentPhase] === 'error') {
+
+      showError(
+        phaseNames[currentPhase] +
+        '訂餐資料暫未開放或載入失敗，請稍後再試'
+      );
+
+      return;
+
+    }
+
+
+    // 依照目前選擇的階段取得資料
+    const activeDataset = datasets[currentPhase];
+
+
+    // 比對匯款帳號末五碼
+    // 支援開頭為 0 的帳號
+    const matches = activeDataset.filter(item => {
+
+      if (!item || item.bank_last5 == null) {
+        return false;
+      }
+
+      const bankCode = String(item.bank_last5).trim();
+
+      if (!/^\d{1,5}$/.test(bankCode)) {
+        return false;
+      }
+
+      return bankCode.padStart(5, '0') === inputVal;
+
+    });
+
+
+    // 查詢成功
+    if (matches.length > 0) {
+
       errorMsg.style.display = 'none';
-      container.innerHTML = ''; // 清空先前的查詢結果
 
+      // 清空上一次查詢結果
+      container.innerHTML = '';
+
+
+      // 支援同一帳號登記多位學生
       matches.forEach((item, index) => {
-        const dates = item.dates || [];
-        
-        // 產生日期標籤 HTML
+
+        const dates = Array.isArray(item.dates)
+          ? item.dates
+          : [];
+
+
+        // 產生日期標籤
         let badgesHtml = '';
+
         if (dates.length > 0) {
+
           badgesHtml = dates.map(d => {
-            const isExam = d.includes('考衝') ? 'date-badge exam' : 'date-badge';
-            return `<span class="${isExam}">${d}</span>`;
+
+            const dateText = String(d);
+
+            const badgeClass = dateText.includes('考衝')
+              ? 'date-badge exam'
+              : 'date-badge';
+
+            return `
+              <span class="${badgeClass}">
+                ${escapeHtml(dateText)}
+              </span>
+            `;
+
           }).join('');
+
         } else {
-          badgesHtml = '<span class="no-dates">目前尚無登記訂餐日期</span>';
+
+          badgesHtml = `
+            <span class="no-dates">
+              目前尚無登記訂餐日期
+            </span>
+          `;
+
         }
 
-        const badgeHeader = matches.length > 1 
-          ? `<div class="card-header-badge">第 ${index + 1} 位登記學生</div>` 
+
+        // 多位學生顯示編號
+        const badgeHeader = matches.length > 1
+          ? `
+            <div class="card-header-badge">
+              第 ${index + 1} 位登記學生
+            </div>
+          `
           : '';
 
-        // 智慧判斷 balance：支援純數字（自動加千分位與「元」）或直接顯示文字（如 "200已退"）
+
+        // 智慧判斷退款金額
+        // 支援數字及文字，例如：200已退
         let balanceDisplay = '';
-        let rawBalance = item.balance;
-        if (rawBalance === undefined || rawBalance === null || rawBalance === '') {
+
+        const rawBalance = item.balance;
+
+        if (
+          rawBalance === undefined ||
+          rawBalance === null ||
+          String(rawBalance).trim() === ''
+        ) {
+
           balanceDisplay = '0 元';
-        } else if (!isNaN(rawBalance)) {
-          balanceDisplay = Number(rawBalance).toLocaleString() + ' 元';
+
         } else {
-          balanceDisplay = rawBalance;
+
+          const balanceText = String(rawBalance)
+            .trim()
+            .replace(/,/g, '');
+
+          if (Number.isFinite(Number(balanceText))) {
+
+            balanceDisplay = formatMoney(balanceText);
+
+          } else {
+
+            balanceDisplay = String(rawBalance);
+
+          }
+
         }
 
+
+        // 訂餐餐數
+        // 保留 0 餐的正確顯示
+        const mealCount =
+          item.count !== undefined &&
+          item.count !== null &&
+          item.count !== ''
+            ? item.count
+            : dates.length;
+
+
+        // 建立學生訂餐明細卡片
         const cardHtml = `
+
           <div class="student-card">
+
             ${badgeHeader}
+
             <div class="result-item">
               <span class="label">小朋友姓名：</span>
-              <span class="val">${item.name || '-'}</span>
+              <span class="val">
+                ${escapeHtml(item.name || '-')}
+              </span>
             </div>
+
             <div class="result-item">
               <span class="label">飲食禁忌：</span>
-              <span class="val diet-val">${item.diet || '無特殊禁忌'}</span>
+              <span class="val diet-val">
+                ${escapeHtml(item.diet || '無特殊禁忌')}
+              </span>
             </div>
+
             <div class="result-item">
               <span class="label">總訂餐餐數：</span>
-              <span class="val" style="color:#dd6b20;">${item.count || dates.length} 餐</span>
+              <span class="val" style="color:#dd6b20;">
+                ${escapeHtml(mealCount)} 餐
+              </span>
             </div>
-            
+
             <hr class="divider">
-            
+
             <div class="result-item">
               <span class="label">應繳金額：</span>
-              <span class="val">${(Number(item.total_fee) || 0).toLocaleString()} 元</span>
+              <span class="val">
+                ${formatMoney(item.total_fee)}
+              </span>
             </div>
+
             <div class="result-item">
               <span class="label">已繳金額：</span>
-              <span class="val money-paid">${(Number(item.paid) || 0).toLocaleString()} 元</span>
+              <span class="val money-paid">
+                ${formatMoney(item.paid)}
+              </span>
             </div>
+
             <div class="result-item">
               <span class="label">請假應退款項：</span>
-              <span class="val money-refund">${balanceDisplay}</span>
+              <span class="val money-refund">
+                ${escapeHtml(balanceDisplay)}
+              </span>
             </div>
 
             <div class="dates-container">
+
               <hr class="divider">
-              <div class="dates-title">已登記訂餐日期明細：</div>
-              <div class="date-badge-wrap">${badgesHtml}</div>
+
+              <div class="dates-title">
+                已登記訂餐日期明細：
+              </div>
+
+              <div class="date-badge-wrap">
+                ${badgesHtml}
+              </div>
+
             </div>
+
           </div>
+
         `;
 
-        container.insertAdjacentHTML('beforeend', cardHtml);
+
+        // 將學生資料加入結果區塊
+        container.insertAdjacentHTML(
+          'beforeend',
+          cardHtml
+        );
+
       });
 
+
+      // 顯示查詢結果
       container.style.display = 'block';
+
+
     } else {
-      container.style.display = 'none';
-      errorMsg.style.display = 'block';
+
+      // 查無符合資料
+      showError(
+        '查無此帳號紀錄，請確認末五碼及查詢階段是否正確'
+      );
+
     }
+
   }
 
-  document.getElementById('bankCode').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') handleSearch();
-  });
+
+  // 限制輸入內容為數字
+  document.getElementById('bankCode')
+    .addEventListener('input', function() {
+
+      this.value = this.value
+        .replace(/[０-９]/g, char =>
+          String.fromCharCode(char.charCodeAt(0) - 65248)
+        )
+        .replace(/\D/g, '')
+        .slice(0, 5);
+
+      // 修改帳號時，清除舊的查詢結果
+      const container = document.getElementById('resultsContainer');
+
+      container.style.display = 'none';
+      container.innerHTML = '';
+
+      document.getElementById('errorMsg').style.display = 'none';
+
+    });
+
+
+  // 支援 Enter 鍵直接查詢
+  document.getElementById('bankCode')
+    .addEventListener('keydown', function(e) {
+
+      if (e.key === 'Enter') {
+
+        e.preventDefault();
+
+        handleSearch();
+
+      }
+
+    });
+
 </script>
 
 </body>
