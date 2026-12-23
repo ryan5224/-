@@ -379,8 +379,9 @@
     phase1: '第一次段考'
   };
 
+
   // 頁面載入時，同時讀取三份 JSON 資料
-  // 加入時間戳記，避免讀取到舊的快取資料
+  // 加入時間戳記，避免讀取舊的快取資料
   window.onload = function() {
 
     const timestamp = new Date().getTime();
@@ -468,6 +469,7 @@
     document.getElementById('errorMsg').style.display = 'none';
 
     // 保留已輸入的匯款末五碼
+
   }
 
 
@@ -492,15 +494,24 @@
 
 
   // 金額格式化
+  // 支援純數字及包含「已退」等文字的金額
   function formatMoney(value) {
 
-    const number = Number(
-      String(value ?? 0).replace(/,/g, '')
-    );
+    const original = String(value ?? '').trim();
 
-    return (
-      Number.isFinite(number) ? number : 0
-    ).toLocaleString('zh-TW') + ' 元';
+    // 空白、null 或 undefined 顯示 0 元
+    if (!original) {
+      return '0 元';
+    }
+
+    // 去除千分位逗號後判斷是否為數字
+    const number = Number(original.replace(/,/g, ''));
+
+    // 純數字自動加上千分位及「元」
+    // 非純數字則完整保留原本的文字
+    return Number.isFinite(number)
+      ? number.toLocaleString('zh-TW') + ' 元'
+      : original;
 
   }
 
@@ -657,37 +668,25 @@
           : '';
 
 
-        // 智慧判斷退款金額
-        // 支援數字及文字，例如：200已退
-        let balanceDisplay = '';
+        // =====================================
+        // 各階段金額欄位對應
+        // =====================================
 
-        const rawBalance = item.balance;
+        // 第一段：JSON 已經完成欄位交換
+        // 第二段、第三段：由 HTML 交換欄位
 
-        if (
-          rawBalance === undefined ||
-          rawBalance === null ||
-          String(rawBalance).trim() === ''
-        ) {
+        const rawPaid = currentPhase === 'phase1'
+          ? item.paid
+          : item.balance;
 
-          balanceDisplay = '0 元';
+        const rawBalance = currentPhase === 'phase1'
+          ? item.balance
+          : item.paid;
 
-        } else {
 
-          const balanceText = String(rawBalance)
-            .trim()
-            .replace(/,/g, '');
-
-          if (Number.isFinite(Number(balanceText))) {
-
-            balanceDisplay = formatMoney(balanceText);
-
-          } else {
-
-            balanceDisplay = String(rawBalance);
-
-          }
-
-        }
+        // 已繳金額及退款金額皆支援文字
+        const paidDisplay = formatMoney(rawPaid);
+        const balanceDisplay = formatMoney(rawBalance);
 
 
         // 訂餐餐數
@@ -733,14 +732,14 @@
             <div class="result-item">
               <span class="label">應繳金額：</span>
               <span class="val">
-                ${formatMoney(item.total_fee)}
+                ${escapeHtml(formatMoney(item.total_fee))}
               </span>
             </div>
 
             <div class="result-item">
               <span class="label">已繳金額：</span>
               <span class="val money-paid">
-                ${formatMoney(item.paid)}
+                ${escapeHtml(paidDisplay)}
               </span>
             </div>
 
