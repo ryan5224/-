@@ -547,7 +547,6 @@
     if (!inputVal) {
 
       showError('請輸入匯款帳號末五碼');
-
       return;
 
     }
@@ -557,7 +556,6 @@
     if (!/^\d{5}$/.test(inputVal)) {
 
       showError('請輸入正確的五位數字');
-
       return;
 
     }
@@ -567,7 +565,6 @@
     if (loadStatus[currentPhase] === 'loading') {
 
       showError('資料載入中，請稍後再查詢');
-
       return;
 
     }
@@ -669,19 +666,16 @@
 
 
         // =====================================
-        // 各階段金額欄位對應
+        // 統一三個階段的金額欄位
+        // F欄：total_fee（應繳金額）
+        // G欄：paid（已繳金額）
+        // H欄：balance（剩餘金額／退款）
+        // I欄：count（訂餐數量）
+        // 不再進行任何 JSON 欄位交換
         // =====================================
 
-        // 第一段：JSON 已經完成欄位交換
-        // 第二段、第三段：由 HTML 交換欄位
-
-        const rawPaid = currentPhase === 'phase1'
-          ? item.paid
-          : item.balance;
-
-        const rawBalance = currentPhase === 'phase1'
-          ? item.paid
-          : item.balance;
+        const rawPaid = item.paid;
+        const rawBalance = item.balance;
 
 
         // 已繳金額及退款金額皆支援文字
@@ -823,7 +817,6 @@
       if (e.key === 'Enter') {
 
         e.preventDefault();
-
         handleSearch();
 
       }
